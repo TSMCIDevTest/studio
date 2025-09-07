@@ -1,17 +1,29 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import type { Video } from '@/lib/data';
 import { videos as initialVideos } from '@/lib/data';
 import { VideoPlayer } from '@/components/video-player';
+import { useAuth } from '@/context/auth-context';
+import { Loader2 } from 'lucide-react';
 
 export default function Home() {
   const [videos, setVideos] = useState<Video[]>([]);
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const { user, loading } = useAuth();
+  const router = useRouter();
 
   useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [user, loading, router]);
+  
+  useEffect(() => {
+    // In a real app, you'd fetch personalized videos here.
     setVideos(initialVideos);
   }, []);
 
@@ -51,6 +63,14 @@ export default function Home() {
       });
     };
   }, [videos, observerCallback, activeVideoId]);
+
+  if (loading || !user) {
+    return (
+      <div className="flex h-dvh w-full items-center justify-center bg-background">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div

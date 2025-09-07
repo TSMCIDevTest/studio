@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
 import { SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/app-sidebar';
+import { AuthProvider } from '@/context/auth-context';
 
 export const metadata: Metadata = {
   title: 'Echo Chamber',
@@ -26,13 +27,15 @@ export default function RootLayout({
         />
       </head>
       <body className={cn('font-body antialiased min-h-dvh bg-background')}>
-        <SidebarProvider>
-          <div className="relative flex min-h-dvh">
-            <AppSidebar />
-            <main className="flex-1">{children}</main>
-          </div>
-          <Toaster />
-        </SidebarProvider>
+        <AuthProvider>
+          <SidebarProvider>
+            <div className="relative flex min-h-dvh">
+              <AppSidebar />
+              <main className="flex-1">{children}</main>
+            </div>
+            <Toaster />
+          </SidebarProvider>
+        </AuthProvider>
       </body>
     </html>
   );
